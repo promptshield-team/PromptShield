@@ -3,6 +3,7 @@ import { GoogleGenAI } from '@google/genai';
 import OpenAI from 'openai';
 import type { CloudProvider, SendRequest } from '../contracts';
 import { EgressError, guardedFetch } from './guard';
+import { OllamaModel } from './ollama';
 import { simulatedCloud } from './simulated';
 
 export { ALLOWED_HOSTS, assertAllowed, EgressError, installNetworkGuard } from './guard';
@@ -92,6 +93,10 @@ export class Egress {
       throw new EgressError('This request is Local only. Nothing was sent.');
     if (req.provider === 'simulated') {
       yield* simulatedCloud(req);
+      return;
+    }
+    if (req.provider === 'standin') {
+      yield* new OllamaModel(req.model).answer(req.messages, signal);
       return;
     }
     const key = this.keyFor(req.provider);

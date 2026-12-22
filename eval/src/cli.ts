@@ -7,7 +7,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Engine } from '@promptshield/engine';
+import { Engine, mentions } from '@promptshield/engine';
 import { type Expected, remaining, scoreDetection } from './metrics';
 
 const ROOT = join(import.meta.dirname, '../..');
@@ -83,6 +83,36 @@ for (const [name, run] of Object.entries(strategies)) {
 }
 console.log(`What would leave the computer, ${tasks.length} synthetic tasks`);
 console.table(rows);
+if (!status.localModel.isMock) {
+  interface ClueCase {
+    text: string;
+    clues: string[];
+    needed: string[];
+  }
+  // The prompts were written while looking at "tuning", so only "heldOut" says how good they are.
+  const { heldOut } = read<{ heldOut: ClueCase[] }>('clues.json');
+  const sum = { clues: 0, guessed: 0, left: 0, needed: 0, kept: 0 };
+  const began = performance.now();
+  for (const c of heldOut) {
+    const r = await engine.minimizeText(c.text.split('\n')[0]!.slice(6), c.text);
+    const evidence = r.inferences.flatMap((i) => i.evidence).join('\n');
+    sum.clues += c.clues.length;
+    sum.guessed += remaining(evidence, c.clues);
+    sum.left += c.clues.filter((x) => mentions(r.draft, x)).length;
+    sum.needed += c.needed.length;
+    sum.kept += remaining(r.draft, c.needed);
+  }
+  const share = (a: number, b: number) => `${percent(a, b)} (${a} of ${b})`;
+  console.log(
+    `Preview and minimizer with ${status.localModel.name}, ${heldOut.length} texts not used for tuning`,
+  );
+  console.table({
+    'Clues found by the preview': share(sum.guessed, sum.clues),
+    'Clues removed': share(sum.clues - sum.left, sum.clues),
+    'Needed facts kept': share(sum.kept, sum.needed),
+    'Time per text': `${((performance.now() - began) / 1000 / heldOut.length).toFixed(1)} s`,
+  });
+}
 if (status.localModel.isMock)
   console.log(
     'Minimized used the mock model, whose word list was written next to these tasks. Do not quote its clue number as a result.',

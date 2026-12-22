@@ -37,12 +37,15 @@ describe('egress', () => {
     'http://localhost:11434/',
   ])('blocks %s', (u) => expect(() => assertAllowed(u)).toThrow('allow-list'));
 
-  it('refuses every send for a Local only request', async () => {
-    const egress = new Egress(() => 'key');
-    egress.markLocalOnly('r');
-    const stream = egress.send({ requestId: 'r', provider: 'simulated', model: '', messages: [] });
-    await expect(stream[Symbol.asyncIterator]().next()).rejects.toThrow('Local only');
-  });
+  it.each(['simulated', 'standin', 'anthropic'] as const)(
+    'refuses %s for a Local only request',
+    async (provider) => {
+      const egress = new Egress(() => 'key');
+      egress.markLocalOnly('r');
+      const stream = egress.send({ requestId: 'r', provider, model: '', messages: [] });
+      await expect(stream[Symbol.asyncIterator]().next()).rejects.toThrow('Local only');
+    },
+  );
 });
 
 describe('router', () => {

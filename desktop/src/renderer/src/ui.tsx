@@ -12,6 +12,7 @@ export const PROVIDER_NAMES: Record<string, string> = {
   openai: 'OpenAI',
   google: 'Gemini',
   simulated: 'Simulated cloud',
+  standin: 'Stand-in cloud (Gemma)',
   local: 'This computer',
 };
 

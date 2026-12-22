@@ -10,6 +10,8 @@ export interface EditProposal {
 export interface LocalModel {
   name: string;
   isMock: boolean;
+  /** Loads the model early, if it needs loading. */
+  warm?(): Promise<void>;
   /** Plays attacker: what can be inferred from this text? */
   guess(text: string, disclosed: string[]): Promise<Inference[]>;
   proposeEdits(task: string, text: string, open: Inference[]): Promise<EditProposal>;

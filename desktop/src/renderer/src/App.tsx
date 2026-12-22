@@ -63,7 +63,11 @@ export function App() {
               <Row
                 name="Cloud model"
                 value={settings.data ? (PROVIDER_NAMES[settings.data.provider] ?? '') : ''}
-                badge={settings.data?.provider === 'simulated' ? 'Offline' : undefined}
+                badge={
+                  settings.data && ['simulated', 'standin'].includes(settings.data.provider)
+                    ? 'Offline'
+                    : undefined
+                }
               />
             </>
           ) : (

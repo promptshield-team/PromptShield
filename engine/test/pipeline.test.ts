@@ -103,6 +103,15 @@ describe('fail closed', () => {
     await until(engine, id, ['Logged']);
     expect(engine.receipts.list()[0]?.bytes).toBe(0);
   });
+  it('the stand-in cloud sends nothing when no language model is running', async () => {
+    engine = await openDemo();
+    engine.settings.update({ provider: 'standin' });
+    const { id } = engine.pipeline.start(QUESTION, 'masked');
+    const view = await until(engine, id, ['FailedClosed']);
+    expect(view.error).toContain('needs Gemma');
+    expect(engine.receipts.list()).toHaveLength(0);
+  });
+
   it('Masked still works without the local model and says the preview is missing', async () => {
     engine = await openDemo({ localModel: broken });
     const { id } = engine.pipeline.start(QUESTION, 'masked');
