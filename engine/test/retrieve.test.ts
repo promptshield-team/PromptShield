@@ -66,6 +66,28 @@ describe('a weak match', () => {
   });
 });
 
+it('never searches the files when "Use my files" is off', async () => {
+  const engine = await openDemo();
+  try {
+    const deps = (engine.pipeline as unknown as { deps: Deps }).deps;
+    let searches = 0;
+    deps.retrieve = () => {
+      searches++;
+      return Promise.reject(new Error('searched'));
+    };
+    const question = 'What did the MRI report MR-2026-1187 find about elif.kaya@akm-hospital.com.tr?';
+    const { id } = engine.pipeline.start(question, 'masked', undefined, false);
+    const view = await until(engine, id, ['AwaitingReview']);
+    expect(searches).toBe(0);
+    expect(view.sources).toEqual([]);
+    // The question itself is still protected and reviewed.
+    expect(view.outgoing).toContain('EMAIL_1');
+    expect(view.outgoing).not.toContain('elif.kaya@');
+  } finally {
+    await engine.close();
+  }
+});
+
 it('answers a message that matches no file, without a source', async () => {
   const engine = await openDemo();
   try {

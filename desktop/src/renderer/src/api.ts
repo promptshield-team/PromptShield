@@ -56,8 +56,8 @@ const call = async <T>(method: string, path: string, body?: unknown) =>
 export const api = {
   status: () => call<Status>('GET', '/v1/status'),
   retrieve: (query: string) => call<{ chunks: Chunk[] }>('POST', '/v1/retrieve', { query }),
-  ask: (question: string, mode: Mode, conversationId?: string) =>
-    call<RequestView>('POST', '/v1/requests', { question, mode, conversationId }),
+  ask: (question: string, mode: Mode, useFiles: boolean, conversationId?: string) =>
+    call<RequestView>('POST', '/v1/requests', { question, mode, useFiles, conversationId }),
   request: (id: string) => call<RequestView>('GET', `/v1/requests/${id}`),
   edit: (id: string, action: Record<string, string>) =>
     call<RequestView>('POST', `/v1/requests/${id}/edit`, action),

@@ -44,7 +44,8 @@ export function createApp(engine: Engine): Hono {
   app.post('/v1/requests', async (c) => {
     const b = await body(c);
     const conversation = typeof b.conversationId === 'string' ? b.conversationId : undefined;
-    return c.json(pipeline.start(text(b.question), oneOf(b.mode, MODES), conversation));
+    const useFiles = b.useFiles !== false;
+    return c.json(pipeline.start(text(b.question), oneOf(b.mode, MODES), conversation, useFiles));
   });
   app.get('/v1/requests/:id', (c) => c.json(pipeline.get(c.req.param('id'))));
   app.post('/v1/requests/:id/edit', async (c) => {
