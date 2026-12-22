@@ -234,7 +234,8 @@ export function Review({ view, act }: { view: RequestView; act: Act }) {
           Cancel
         </Button>
         <span className="ml-auto text-xs text-muted">
-          {view.protectedValues.length} values protected · {removed} clues removed · a receipt will be written
+          {view.protectedValues.length} values protected · {removed} {removed === 1 ? 'clue' : 'clues'}{' '}
+          removed · a receipt will be written
         </span>
       </footer>
       <span className="sr-only">

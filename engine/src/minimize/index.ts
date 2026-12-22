@@ -93,6 +93,8 @@ export async function minimize(
     if (!again && known(i, draft).length === 0) return { ...i, status: 'removed' };
     return { ...i, ...again, status: keep.has(i.attribute) ? 'needed' : 'open' };
   });
+  // A clue that is still in the text counts, even when the model did not repeat its guess.
+  if (rounds > 0) guessesPerRound[rounds] = inferences.filter((i) => i.status !== 'removed').length;
   return {
     draft,
     inferences,

@@ -199,7 +199,11 @@ function Footer(p: {
           <span>
             {p.restored} {p.restored === 1 ? 'value' : 'values'} restored on this computer
           </span>
-          {p.mode === 'minimized' && <span>{p.removed} clues removed</span>}
+          {p.mode === 'minimized' && (
+            <span>
+              {p.removed} {p.removed === 1 ? 'clue' : 'clues'} removed
+            </span>
+          )}
           {p.blocked > 0 && (
             <span className="font-semibold text-[#9b2329]">
               {p.blocked} {p.blocked === 1 ? 'value' : 'values'} kept out of a link
