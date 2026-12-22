@@ -6,7 +6,7 @@ PromptShield is a desktop AI assistant that searches your local files and answer
 
 CS491/492 Senior Design Project, Department of Computer Engineering, Bilkent University.
 
-**Project website:** [https://leyla2109.github.io/PromptShield/](https://promptshield-team.github.io/PromptShield/)
+**Project website:** [https://promptshield-team.github.io/PromptShield/]
 
 ## Team
 
