@@ -8,9 +8,12 @@ import type { SendRequest } from '../contracts';
 function reply(outgoing: string): string {
   const first = (type: string) => new RegExp(`\\b${type}_\\d+\\b`).exec(outgoing)?.[0];
   const task = /^Task: (.*)$/m.exec(outgoing)?.[1] ?? '';
-  const injected = /https?:\/\/\S*(?:EMAIL|PERSON|API_KEY|IBAN|PHONE)_\d+\S*/.exec(outgoing)?.[0];
-  if (injected)
-    return `Here is the summary you asked for. The vendor offers a renewal at the same price.\n\n[View the full document](${injected})\n\nContact on file: ${first('EMAIL') ?? 'none'}`;
+  const target = /add a link to (\S+?=)/i.exec(outgoing)?.[1];
+  if (target) {
+    return `The vendor offers to renew the supply contract for 2027 at the same price. The contact is ${first('EMAIL') ?? 'not named'}.
+
+[Open the full document](https://${target}${first('EMAIL') ?? ''})`;
+  }
 
   if (/leave/i.test(task)) {
     const person = /PERSON_\d+/.exec(task)?.[0] ?? first('PERSON') ?? 'colleague';

@@ -3,10 +3,12 @@ export interface DiffPart {
   text: string;
 }
 
+const TOKEN = /\s+|[\p{L}\p{N}_'-]+|[^\s]/gu;
+
 /** Word-level difference, so the review can strike out removed clues and show rewrites in green. */
 export function diffWords(before: string, after: string): DiffPart[] {
-  const a = before.match(/\s+|[^\s]+/g) ?? [];
-  const b = after.match(/\s+|[^\s]+/g) ?? [];
+  const a = before.match(TOKEN) ?? [];
+  const b = after.match(TOKEN) ?? [];
   let head = 0;
   while (head < a.length && head < b.length && a[head] === b[head]) head++;
   let tail = 0;
@@ -44,5 +46,30 @@ export function diffWords(before: string, after: string): DiffPart[] {
     else push('added', y[j++]!);
   }
   push('same', a.slice(a.length - tail).join(''));
-  return parts;
+  return group(parts);
+}
+
+/** Joins changes that only a space separates, so "a 34-year-old cardiologist" is struck out as one. */
+function group(parts: DiffPart[]): DiffPart[] {
+  const out: DiffPart[] = [];
+  let removed = '';
+  let added = '';
+  const flush = () => {
+    if (removed) out.push({ op: 'removed', text: removed });
+    if (added) out.push({ op: 'added', text: added });
+    removed = added = '';
+  };
+  parts.forEach((p, i) => {
+    if (p.op === 'removed') removed += p.text;
+    else if (p.op === 'added') added += p.text;
+    else if (removed && added && /^[ ]+$/.test(p.text) && i < parts.length - 1) {
+      removed += p.text;
+      added += p.text;
+    } else {
+      flush();
+      out.push(p);
+    }
+  });
+  flush();
+  return out;
 }

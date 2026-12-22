@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CloudProvider, Inference, RestoreSegment, Span } from './contracts';
-import { type ContextDetector, detect, withOrgRules } from './detect';
+import { type ContextDetector, detect, withRules } from './detect';
 import { contextRules } from './detect/context-rules';
 import { Egress, listOllamaModels, OllamaModel } from './egress';
 import { minimize } from './minimize';
@@ -63,7 +63,7 @@ export class Engine {
     const [embedder, filter]: [Embedder | undefined, ContextDetector | undefined] = options.modelsDir
       ? await Promise.all([loadEmbedder(options.modelsDir), loadPrivacyFilter(options.modelsDir)])
       : [undefined, undefined];
-    const layer2 = filter ? withOrgRules(filter, contextRules) : contextRules;
+    const layer2 = filter ? withRules(filter, contextRules) : contextRules;
     const workspace = await Workspace.open(db, join(options.dataDir, 'index'), embedder);
     const settings = new SettingsStore(db);
     const vault = new TokenVault(db, options.vaultKey);
@@ -135,12 +135,31 @@ export class Engine {
     return restoreAll(text, (p) => this.vault.lookup(conversation, p));
   }
 
+  detect(text: string) {
+    return detect({ text, customTerms: this.settings.get().customTerms }, this.layer2);
+  }
+
+  /** The text a mode would send, for the evaluation harness. Nothing is sent or kept. */
+  async outgoing(task: string, context: string, mode: 'masked' | 'minimized'): Promise<string> {
+    const conversationId = `eval-${crypto.randomUUID()}`;
+    const text = `Task: ${task}\n\nContext:\n${context}`;
+    try {
+      const { spans } = await this.detect(text);
+      const masked = this.vault.pseudonymize({ conversationId, text, spans }).text;
+      if (mode === 'masked') return masked;
+      const model = await pickLocalModel(this.options, this.settings);
+      return (await minimize({ conversationId, task, draft: masked, spans: [], mode }, model)).draft;
+    } finally {
+      this.vault.forget(conversationId);
+    }
+  }
+
   /** Test page (FR-25): shows the protection for a pasted text. Nothing is sent or kept. */
   async test(text: string): Promise<TestResult> {
     const conversationId = `test-${crypto.randomUUID()}`;
     const began = performance.now();
     try {
-      const { spans } = await detect({ text, customTerms: this.settings.get().customTerms }, this.layer2);
+      const { spans } = await this.detect(text);
       const detectMs = Math.round(performance.now() - began);
       const outgoing = this.vault.pseudonymize({ conversationId, text, spans }).text;
       const model = await pickLocalModel(this.options, this.settings);

@@ -23,7 +23,7 @@ const compiled = patterns.map((p) => {
   return { ...p, validate, re: new RegExp(p.regex, `dg${(p.flags ?? '').replace(/[dg]/g, '')}`) };
 });
 
-const TOKEN = /[A-Za-z0-9_+/=-]{20,}/g;
+const TOKEN = /[A-Za-z0-9_+/-]{20,}={0,2}/g;
 
 /** Layer 1: deterministic rules. */
 export function detectRules(text: string): Span[] {

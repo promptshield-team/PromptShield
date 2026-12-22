@@ -91,6 +91,21 @@ describe('detect', () => {
     };
     await expect(detect({ text: 'Elif' }, broken)).rejects.toThrow('model crashed');
   });
+  it('repairs model spans that take in a word of the sentence', () => {
+    const tokens = ['Reply to', ' Elif', ' approving', ' leave'].map((word, i) => ({
+      entity: ['O', 'B-private_person', 'E-private_person', 'O'][i]!,
+      word,
+      score: 1,
+    }));
+    expect(tokensToSpans('Reply to Elif approving leave', tokens)).toMatchObject([
+      { text: 'Elif', start: 9, end: 13 },
+    ]);
+  });
+  it('an exact rule names the type when the model only says "account number"', () => {
+    const text = '10.0.12.7';
+    const span = (type: 'IP' | 'CUSTOM', layer: 1 | 2) => ({ start: 0, end: 9, text, type, layer });
+    expect(mergeSpans(text, [span('CUSTOM', 2), span('IP', 1)])[0]?.type).toBe('IP');
+  });
   it('maps model tokens back to text positions', () => {
     const token = (entity: string, word: string) => ({ entity, word, score: 1 });
     const text = 'Ask Şükrü Öztürk, please';

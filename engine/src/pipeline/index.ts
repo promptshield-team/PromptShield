@@ -488,6 +488,7 @@ export class Pipeline {
       model: view.mode === 'local' ? view.localModel.name : view.cloudModel,
       receipt: view.receipt,
       sources: view.sources,
+      forced: view.forced,
       removed: view.changes.filter((c) => !c.kept).length,
     });
     const insert = db.prepare(

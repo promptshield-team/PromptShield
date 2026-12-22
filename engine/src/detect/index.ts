@@ -11,8 +11,10 @@ export interface ContextDetector {
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** When spans overlap, keep the most reliable reading of the text. */
-const PRIORITY: Partial<Record<EntityType, number>> = { CUSTOM: 0, API_KEY: 1, SECRET: 3, ORG: 4, PERSON: 5 };
-const rank = (s: Span) => PRIORITY[s.type] ?? (s.layer === 1 ? 2 : 4);
+const PRIORITY: Partial<Record<EntityType, number>> = { API_KEY: 1, SECRET: 3, ORG: 4, PERSON: 5 };
+/** CUSTOM is the user's own word in Layer 1, but only an unnamed identifier in Layer 2. */
+const rank = (s: Span) =>
+  s.type === 'CUSTOM' ? (s.layer === 1 ? 0 : 6) : (PRIORITY[s.type] ?? (s.layer === 1 ? 2 : 4));
 
 /** Overlapping spans are merged so that no part of either value can slip through. */
 export function mergeSpans(text: string, spans: Span[]): Span[] {
@@ -80,14 +82,16 @@ export async function detect(req: DetectRequest, layer2: ContextDetector): Promi
   return { spans, unprotectable: hasUnprotectableSecret(req.text) };
 }
 
-/** The PII model has no label for organisations, so the ORG rules run next to it. */
-export function withOrgRules(model: ContextDetector, rules: ContextDetector): ContextDetector {
+/**
+ * The PII model has no label for organisations and can miss a first name in a short question, so
+ * the name, date and organisation rules run next to it.
+ */
+export function withRules(model: ContextDetector, rules: ContextDetector): ContextDetector {
   return {
-    name: `${model.name} + organisation rules`,
+    name: `${model.name} + rules`,
     isModel: true,
     async detect(text) {
-      const [a, b] = await Promise.all([model.detect(text), rules.detect(text)]);
-      return [...a, ...b.filter((s) => s.type === 'ORG')];
+      return (await Promise.all([model.detect(text), rules.detect(text)])).flat();
     },
   };
 }

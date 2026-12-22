@@ -74,7 +74,21 @@ export function Review({ view, act }: { view: RequestView; act: Act }) {
   ];
   const removed = view.changes.filter((c) => !c.kept).length;
 
-  useEffect(() => root.current?.focus(), []);
+  const upper = useRef<HTMLDivElement>(null);
+  const lower = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    root.current?.focus();
+    // Start at the passage that matters: the first removed clue, or else the first chip in the context.
+    const box = lower.current;
+    const target = box?.querySelector('del') ?? box?.querySelectorAll('button')[1];
+    if (box && target instanceof HTMLElement) box.scrollTop = target.offsetTop - box.offsetTop - 90;
+  }, []);
+  /** Both texts scroll together, so the same passage is visible in each. */
+  const follow = (from: HTMLDivElement | null, to: HTMLDivElement | null) => {
+    if (!from || !to || to.matches(':hover')) return;
+    const share = from.scrollTop / Math.max(1, from.scrollHeight - from.clientHeight);
+    to.scrollTop = share * (to.scrollHeight - to.clientHeight);
+  };
 
   return (
     <div
@@ -95,13 +109,21 @@ export function Review({ view, act }: { view: RequestView; act: Act }) {
         <div className="flex min-w-0 flex-1 flex-col gap-4 p-5">
           <section className="flex min-h-0 flex-1 flex-col">
             <Label>Your request and context (stays on this computer)</Label>
-            <div className="rounded-xl border border-line min-h-0 flex-1 overflow-auto bg-panel px-4 py-3 text-[13px] leading-6 break-words whitespace-pre-wrap">
+            <div
+              ref={upper}
+              onScroll={() => follow(upper.current, lower.current)}
+              className="rounded-xl border border-line min-h-0 flex-1 overflow-auto bg-panel px-4 py-3 text-[13px] leading-6 break-words whitespace-pre-wrap"
+            >
               <Original view={view} />
             </div>
           </section>
           <section className="flex min-h-0 flex-1 flex-col">
             <Label>Will be sent to the cloud model</Label>
-            <div className="rounded-xl border border-line min-h-0 flex-1 overflow-auto bg-panel px-4 py-3 text-[13px] leading-6 break-words whitespace-pre-wrap">
+            <div
+              ref={lower}
+              onScroll={() => follow(lower.current, upper.current)}
+              className="rounded-xl border border-line min-h-0 flex-1 overflow-auto bg-panel px-4 py-3 text-[13px] leading-6 break-words whitespace-pre-wrap"
+            >
               {view.diff.map((d, i) =>
                 d.op === 'removed' ? (
                   <del key={i} className="rounded bg-[#fbe0e1] text-[#9b2329]">
@@ -183,7 +205,9 @@ export function Review({ view, act }: { view: RequestView; act: Act }) {
                     key={i}
                     className={`rounded-md px-2 py-1 ${i === view.guessesPerRound.length - 1 ? 'bg-brand-soft text-[#24409f]' : 'bg-[#e9ecf2] text-[#465068]'}`}
                   >
-                    {i === 0 ? `Before: ${n} ${n === 1 ? 'guess' : 'guesses'}` : `Round ${i}: ${n} left`}
+                    {i === 0
+                      ? `${view.mode === 'minimized' ? 'Before: ' : ''}${n} ${n === 1 ? 'guess' : 'guesses'}`
+                      : `Round ${i}: ${n} left`}
                   </span>
                 ))}
               </div>

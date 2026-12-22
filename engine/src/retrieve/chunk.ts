@@ -43,7 +43,11 @@ export function chunkText(path: string, text: string): Piece[] {
     .split(boundary)
     .flatMap((section) => {
       const first = section.trimStart().split('\n')[0]?.trim() ?? '';
-      const own = CODE.test(path) || /^#{1,4}\s/.test(first) ? first.replace(/^#+\s*/, '') : '';
+      const own = CODE.test(path)
+        ? (/\b(?:function|class|interface|def|func|fn|type|enum)\s+[\w$]+/.exec(first)?.[0] ?? '')
+        : /^#{1,4}\s/.test(first)
+          ? first.replace(/^#+\s*/, '')
+          : '';
       // "Leave policy, §4 Medical leave" says more, to the search and to the reader, than "§4" alone.
       const heading = (title && own && own !== title ? `${title}, ${own}` : own).slice(0, 80);
       return fit(section).map((piece) => ({ heading, text: piece, sha256: sha(`${heading}\n${piece}`) }));

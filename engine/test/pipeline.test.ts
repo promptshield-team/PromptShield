@@ -67,8 +67,8 @@ describe('a request from question to receipt', () => {
     await until(engine, id, ['AwaitingReview']);
     await engine.pipeline.send(id);
     const answer = answerText(engine.pipeline.get(id));
-    expect(answer).toContain('?ref=EMAIL_1');
-    expect(answer).toContain('Contact on file: selin.aydin@medikal-lojistik.example');
+    expect(answer).toContain('/view?ref=EMAIL_1)');
+    expect(answer).toContain('The contact is selin.aydin@medikal-lojistik.example');
   });
 
   it('review edits: unmask, protect a word, keep a clue', async () => {

@@ -92,6 +92,7 @@ export function Conversations({ requestId, setRequestId, openReceipt, openFolder
                 </Bubble>
               ) : (
                 <div key={i} className="space-y-3">
+                  {m.meta.forced && <Notice>{m.meta.forced}</Notice>}
                   <Answer segments={m.segments} />
                   <Sources sources={m.meta.sources ?? []} />
                   <Footer
@@ -139,7 +140,6 @@ export function Conversations({ requestId, setRequestId, openReceipt, openFolder
                 )}
               </>
             )}
-            {finished && view.forced && <Notice>{view.forced}</Notice>}
             {(error ?? history.error) && <Notice kind="error">{error ?? history.error}</Notice>}
           </div>
         </div>
@@ -196,10 +196,14 @@ function Footer(p: {
             Sent to <b className="text-ink">{p.provider}</b> in{' '}
             <b className="text-ink">{modeLabel(p.mode)}</b> mode
           </span>
-          <span>{p.restored} values restored on this computer</span>
+          <span>
+            {p.restored} {p.restored === 1 ? 'value' : 'values'} restored on this computer
+          </span>
           {p.mode === 'minimized' && <span>{p.removed} clues removed</span>}
           {p.blocked > 0 && (
-            <span className="font-semibold text-[#9b2329]">{p.blocked} value kept out of a link</span>
+            <span className="font-semibold text-[#9b2329]">
+              {p.blocked} {p.blocked === 1 ? 'value' : 'values'} kept out of a link
+            </span>
           )}
         </>
       )}

@@ -65,6 +65,23 @@ interface Token {
   word: string;
 }
 
+/** Cleans the borders of a model span. Small mistakes there would cut words the task needs. */
+function tidy(text: string, span: Span): Span | undefined {
+  let { start, end } = span;
+  const trim = (head: RegExp, tail: RegExp) => {
+    start += head.exec(text.slice(start, end))?.[0].length ?? 0;
+    end -= tail.exec(text.slice(start, end))?.[0].length ?? 0;
+  };
+  trim(/^\s+/, /[\s.,;:]+$/);
+  // "Elif approving" is the name "Elif" and a word of the sentence.
+  if (span.type === 'PERSON' && /\p{Lu}/u.test(text.slice(start, end))) trim(/^(?:\p{Ll}[^\s]*\s+)+/u, /(?:\s+\p{Ll}[^\s]*)+$/u);
+  const value = text.slice(start, end);
+  if (value.length < 2 || /^\d{1,2}$/.test(value) || (span.type === 'DATE' && !/\d/.test(value))) return undefined;
+  // Doubtful pieces of links are left in the text. Identifiers inside them are found by other rules.
+  if (span.type === 'CUSTOM' && (span.confidence ?? 1) < 0.6) return undefined;
+  return { ...span, start, end, text: value };
+}
+
 /** Puts tokens back at their place in the text. The pipeline gives words but no offsets. */
 export function tokensToSpans(text: string, tokens: Token[]): Span[] {
   const spans: Span[] = [];
@@ -73,10 +90,8 @@ export function tokensToSpans(text: string, tokens: Token[]): Span[] {
   const close = () => {
     const type = open && LABELS[open.label];
     if (open && type) {
-      const raw = text.slice(open.start, open.end);
-      const start = open.start + (raw.length - raw.trimStart().length);
-      const value = raw.trim().replace(/[.,;:]+$/, '');
-      if (value.length > 1) spans.push({ start, end: start + value.length, text: value, type, layer: 2, confidence: open.score });
+      const span = tidy(text, { start: open.start, end: open.end, text: '', type, layer: 2, confidence: open.score });
+      if (span) spans.push(span);
     }
     open = undefined;
   };

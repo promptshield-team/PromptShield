@@ -39,6 +39,7 @@ export interface HistoryMessage {
     receipt?: number;
     sources?: SourceView[];
     removed?: number;
+    forced?: string;
   };
 }
 

@@ -44,8 +44,8 @@ const webPreferences = {
 
 function createMain(): BrowserWindow {
   const window = new BrowserWindow({
-    width: 1180,
-    height: 780,
+    width: 1280,
+    height: 860,
     minWidth: 900,
     minHeight: 600,
     title: 'PromptShield',

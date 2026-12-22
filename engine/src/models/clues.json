@@ -1,5 +1,5 @@
 {
-  "occupations": ["cardiologist", "surgeon", "nurse", "radiologist", "pharmacist", "anaesthetist", "pediatrician", "accountant", "lawyer", "engineer", "software developer", "developer", "teacher", "manager", "analyst", "driver", "pilot"],
+  "occupations": ["cardiologist", "surgeon", "nurse", "radiologist", "pharmacist", "anaesthetist", "pediatrician", "accountant", "lawyer", "engineer", "software developer", "developer", "teacher", "analyst", "driver", "pilot"],
   "health": ["MRI", "diagnosis", "surgery", "chemotherapy", "biopsy", "cancer", "tumour", "tumor", "pregnancy", "pregnant", "depression", "diabetes", "epilepsy", "migraine", "burnout", "heart condition", "scan results"],
   "family": ["mother of two", "father of two", "single mother", "single father", "divorced", "widowed", "newborn"],
   "places": ["Ankara", "Istanbul", "İstanbul", "Izmir", "İzmir", "Bursa", "Antalya", "Çankaya", "Kadıköy"]
