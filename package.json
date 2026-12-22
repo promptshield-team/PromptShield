@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "eval": "npm run eval -w eval --",
+    "eval": "node scripts/electron-node.mjs node_modules/tsx/dist/cli.mjs eval/src/cli.ts",
     "start": "npm run build && npm run start -w desktop"
   },
   "devDependencies": {
