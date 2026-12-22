@@ -45,6 +45,11 @@ async function chat(
   return res;
 }
 
+/** Only the question is judged, never file text, so a file cannot influence the choice. */
+const GENERAL_SYSTEM = `You sort messages for an app that can search the user's own files. Answer with one word, FILES or GENERAL.
+GENERAL means: a stranger who knows nothing about the user could do it well. For example: what a word means, how something works in general, advice, writing a poem or new code, small talk.
+FILES means: it is about one particular person, document, project, function, event, amount or rule that only the user's files can explain. A message that is only a name or keywords is also FILES. If you are not sure, answer FILES.`;
+
 /** Gemma through Ollama, on this computer only. */
 export class OllamaModel implements LocalModel {
   readonly isMock = false;
@@ -65,6 +70,10 @@ export class OllamaModel implements LocalModel {
   async warm(): Promise<void> {
     const extra = { stream: false, options: { num_ctx: CONTEXT } };
     await (await chat(this.name, [], extra, AbortSignal.timeout(90_000))).body?.cancel();
+  }
+
+  async isGeneral(question: string): Promise<boolean> {
+    return /^\W*general/i.test(await this.ask(GENERAL_SYSTEM, `Message: ${question}`, 4));
   }
 
   async guess(text: string, disclosed: string[]): Promise<Inference[]> {

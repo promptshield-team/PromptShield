@@ -12,6 +12,8 @@ export interface LocalModel {
   isMock: boolean;
   /** Loads the model early, if it needs loading. */
   warm?(): Promise<void>;
+  /** True when a question can be answered without the user's files, such as "What is an IBAN?". */
+  isGeneral?(question: string): Promise<boolean>;
   /** Plays attacker: what can be inferred from this text? */
   guess(text: string, disclosed: string[]): Promise<Inference[]>;
   proposeEdits(task: string, text: string, open: Inference[]): Promise<EditProposal>;

@@ -95,6 +95,15 @@ export function Conversations({ requestId, setRequestId, openReceipt, openFolder
                   {m.meta.forced && <Notice>{m.meta.forced}</Notice>}
                   <Answer segments={m.segments} />
                   <Sources sources={m.meta.sources ?? []} />
+                  {/* "Make it shorter" after an answer from a file is still about that file. */}
+                  {!messages.slice(0, i + 1).some((x) => x.meta.sources?.length) && (
+                    <p
+                      className="text-xs text-muted"
+                      title="The model answered from what it learned in training. Check important facts."
+                    >
+                      General answer, not from your files
+                    </p>
+                  )}
                   <Footer
                     local={m.meta.mode === 'local'}
                     provider={PROVIDER_NAMES[m.meta.provider ?? 'local'] ?? ''}
@@ -258,7 +267,7 @@ function Ask({ busy, onAsk }: { busy: boolean; onAsk: (question: string, mode: M
             }
           }}
           aria-label="Question"
-          placeholder="Ask about your files"
+          placeholder="Ask about your files, or anything else"
           className="w-full outline-none placeholder:text-[#6d768a]"
         />
         <div className="flex items-center justify-between">

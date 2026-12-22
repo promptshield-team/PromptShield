@@ -26,6 +26,8 @@ const NO_VECTOR_DIMENSIONS = 1;
 const MIN_SIMILARITY = 0.25;
 /** From here on, the meaning alone is enough. Greetings reach about 0.3 on any file. */
 const CLEAR_SIMILARITY = 0.34;
+/** From here on, the question is surely about the files. "What is an MRI scan?" reaches 0.40. */
+const SURE_SIMILARITY = 0.47;
 
 /** Words that say nothing about which file is meant. */
 const COMMON = new Set(
@@ -305,7 +307,8 @@ export class Workspace {
         sha256: r.sha256,
       });
     }
-    return { chunks };
+    const weak = similarity !== undefined && Math.max(...rows.map(similarity)) < SURE_SIMILARITY;
+    return { chunks, weak: weak && chunks.length > 0 };
   }
 
   close(): void {

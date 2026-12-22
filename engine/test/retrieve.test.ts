@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Deps } from '../src/pipeline';
 import { pickRelevant } from '../src/retrieve';
 import { openDemo, until } from './helpers';
 
@@ -28,6 +29,41 @@ describe('which passages belong to a question', () => {
     expect(pick('capital of France', row(0.09, 'Our capital and reserves'))).toEqual([]));
 
   it('accepts an empty index', () => expect(pick('hello')).toEqual([]));
+});
+
+describe('a weak match', () => {
+  const ask = async (
+    isGeneral: () => Promise<boolean>,
+    weak: boolean,
+    mode: 'local' | 'masked' = 'local',
+  ) => {
+    const engine = await openDemo();
+    try {
+      const deps = (engine.pipeline as unknown as { deps: Deps }).deps;
+      const { retrieve, localModel } = deps;
+      deps.retrieve = async (req) => ({ ...(await retrieve(req)), weak });
+      deps.localModel = async () => Object.assign(await localModel(), { isGeneral });
+      const { id } = engine.pipeline.start('What did the MRI report MR-2026-1187 find?', mode);
+      return await until(engine, id, ['Logged', 'AwaitingReview']);
+    } finally {
+      await engine.close();
+    }
+  };
+
+  it('uses no file when the question is general', async () => {
+    const view = await ask(() => Promise.resolve(true), true, 'masked');
+    expect(view.sources).toEqual([]);
+    expect(view.outgoing).not.toContain('inflammation');
+  });
+
+  it('keeps the file when it is about the files, or when the model fails', async () => {
+    expect((await ask(() => Promise.resolve(false), true)).sources).not.toEqual([]);
+    expect((await ask(() => Promise.reject(new Error('down')), true)).sources).not.toEqual([]);
+  });
+
+  it('does not ask the model about a strong match', async () => {
+    expect((await ask(() => Promise.resolve(true), false)).sources).not.toEqual([]);
+  });
 });
 
 it('answers a message that matches no file, without a source', async () => {

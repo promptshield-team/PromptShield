@@ -42,6 +42,8 @@ export interface RetrieveRequest {
 }
 export interface RetrieveResponse {
   chunks: Chunk[];
+  /** Even the best passage is only loosely related, so the question may not be about the files. */
+  weak?: boolean;
 }
 
 // 2. detect

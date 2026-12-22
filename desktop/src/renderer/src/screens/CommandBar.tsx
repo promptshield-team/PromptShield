@@ -73,7 +73,7 @@ export function CommandBar() {
             autoFocus
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about your files"
+            placeholder="Ask about your files, or anything else"
             aria-label="Question"
             className="w-full text-lg outline-none placeholder:text-[#7a8396]"
           />
