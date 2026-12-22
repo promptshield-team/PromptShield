@@ -83,6 +83,8 @@ export interface MinimizeRequest {
   draft: string;
   spans: Span[];
   mode: Mode;
+  /** Passages from Public files. A word that they use, such as "medical leave", is not a private clue. */
+  publicText?: string;
 }
 export interface MinimizeResponse {
   draft: string;

@@ -8,7 +8,6 @@ import {
   parseGuesses,
   sentencesWithClues,
 } from '../minimize/prompts';
-import { mentions } from '../minimize/text';
 import type { EditProposal, LocalModel } from '../models/local-model';
 import { EgressError, guardedFetch, OLLAMA_ORIGIN } from './guard';
 
@@ -75,15 +74,10 @@ export class OllamaModel implements LocalModel {
     return parseGuesses(answer, text);
   }
 
-  async proposeEdits(task: string, text: string, open: Inference[]): Promise<EditProposal> {
-    // A clue that the question itself asks about is needed. A pronoun can always become "their".
-    const needed = open.filter((i) => i.attribute !== 'Sex' && i.evidence.some((e) => mentions(task, e)));
-    const found = sentencesWithClues(
-      text,
-      open.filter((i) => !needed.includes(i)),
-    );
+  async proposeEdits(_task: string, text: string, open: Inference[]): Promise<EditProposal> {
+    const found = sentencesWithClues(text, open);
     const edits = found.length ? parseEdits(await this.ask(editSystem, editUser(found), 900), found) : [];
-    return { edits, keep: needed.map((i) => i.attribute) };
+    return { edits, keep: [] };
   }
 
   async *answer(messages: ChatMessage[], signal?: AbortSignal): AsyncIterable<string> {

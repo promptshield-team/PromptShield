@@ -68,10 +68,14 @@ export async function minimize(
   const all = [...current];
   const guessesPerRound = [current.length];
   const keep = new Set<string>();
+  const isPrivate = (words: string) => !mentions(req.publicText ?? '', words);
   let rounds: 0 | 1 | 2 = 0;
 
   while (req.mode === 'minimized' && rounds < MAX_ROUNDS) {
-    const open = current.filter((i) => !keep.has(i.attribute));
+    const open = current
+      .filter((i) => !keep.has(i.attribute))
+      .map((i) => ({ ...i, evidence: i.evidence.filter(isPrivate) }))
+      .filter((i) => i.evidence.length > 0);
     if (open.length === 0) break;
     const proposal = await model.proposeEdits(req.task, draft, open);
     proposal.keep.forEach((a) => keep.add(a));
@@ -91,7 +95,9 @@ export async function minimize(
     const again = current.find((c) => c.attribute === i.attribute);
     // "removed" is claimed only when the words are gone and the model no longer makes the guess.
     if (!again && known(i, draft).length === 0) return { ...i, status: 'removed' };
-    return { ...i, ...again, status: keep.has(i.attribute) ? 'needed' : 'open' };
+    const left = { ...i, ...again };
+    const needed = keep.has(i.attribute) || !left.evidence.some(isPrivate);
+    return { ...left, status: needed ? 'needed' : 'open' };
   });
   // A clue that is still in the text counts, even when the model did not repeat its guess.
   if (rounds > 0) guessesPerRound[rounds] = inferences.filter((i) => i.status !== 'removed').length;

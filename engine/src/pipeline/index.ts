@@ -120,6 +120,13 @@ export function compose(question: string, chunks: Chunk[]): string {
   return `Task: ${question}\n\nContext:\n${sources.join('\n\n')}`;
 }
 
+/** Takes a composed text apart again: the question, and one passage for each source. */
+export function splitPassages(text: string, count: number): { question: string; passages: string[] } {
+  if (count === 0) return { question: text, passages: [] };
+  const parts = text.split(/\n\n(?=Source \d+)|(?<=\nContext:)\n(?=Source 1\b)/);
+  return { question: parts.slice(0, -count).join('\n\n'), passages: parts.slice(-count) };
+}
+
 /** Runs one question through the request states of the A&R report (Figure 6). */
 export class Pipeline {
   private readonly requests = new Map<string, Work>();
@@ -291,16 +298,16 @@ export class Pipeline {
     const { view } = w;
     const began = performance.now();
     view.preview = 'running';
-    // Public files hold nothing private, so only the other passages are examined. What the public
-    // files say counts as part of the task: "medical leave" in the policy is not a clue.
-    const passages = view.sources.length ? w.masked.split(/\n\n(?=Source \d+)/) : [w.masked];
-    const first = passages.length - view.sources.length;
-    const isPublic = (i: number) => i >= first && view.sources[i - first]?.tag === 'public';
+    // Public files hold nothing private, so only the question and the other passages are examined.
+    const { question, passages } = splitPassages(w.masked, view.sources.length);
+    const pick = (isPublic: boolean) =>
+      passages.filter((_, i) => (view.sources[i]?.tag === 'public') === isPublic);
     const result = await minimize(
       {
         conversationId: view.conversationId,
-        task: [this.maskedTask(w), ...passages.filter((_, i) => isPublic(i))].join('\n'),
-        draft: passages.filter((_, i) => !isPublic(i)).join('\n\n'),
+        task: this.maskedTask(w),
+        draft: [question, ...pick(false)].join('\n\n'),
+        publicText: pick(true).join('\n'),
         spans: [],
         mode: view.mode,
       },
