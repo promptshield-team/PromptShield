@@ -1,0 +1,27 @@
+{
+  "name": "@promptshield/engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contracts": "./src/contracts.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@google/genai": "^3.12.0",
+    "@hono/node-server": "^2.1.13",
+    "@huggingface/transformers": "^4.3.2",
+    "@lancedb/lancedb": "^0.42.1",
+    "apache-arrow": "^21.2.0",
+    "better-sqlite3": "^13.2.0",
+    "hono": "^5.0.5",
+    "openai": "^7.81.0",
+    "pdfjs-dist": "^6.5.438"
+  }
+}
