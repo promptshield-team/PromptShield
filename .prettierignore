@@ -1,0 +1,10 @@
+node_modules
+out
+dist
+reports
+index.html
+testdata
+models
+.data
+*.md
+package-lock.json

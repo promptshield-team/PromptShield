@@ -1,0 +1,4 @@
+2026-12-14T09:12:03 INFO  payroll-service started, config /srv/payroll/config.yml
+2026-12-14T09:12:41 ERROR payment provider at 10.0.12.7 answered 401 Unauthorized
+2026-12-14T09:12:41 ERROR request used api_key=demo_live_7Qm2ZtX9rLk4VbN8sWc1 (key expired)
+2026-12-14T09:12:42 WARN  salary transfer to TR33 0006 1005 1978 6457 8413 26 postponed

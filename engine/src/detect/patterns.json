@@ -1,0 +1,156 @@
+[
+  {
+    "id": "private-key-block",
+    "type": "SECRET",
+    "regex": "-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----",
+    "match": ["-----BEGIN| PRIVATE KEY-----\nMIIBsynthetic\n-----END PRIVATE KEY-----"],
+    "noMatch": ["-----BEGIN PUBLIC KEY-----"]
+  },
+  {
+    "id": "anthropic-key",
+    "type": "API_KEY",
+    "regex": "\\bsk-ant-[A-Za-z0-9_-]{20,}",
+    "match": ["sk-|ant-|api03-SYNTHETIC0000000000demo"],
+    "noMatch": ["sk-ant-short"]
+  },
+  {
+    "id": "openai-key",
+    "type": "API_KEY",
+    "regex": "\\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}",
+    "match": ["sk-|proj-|SYNTHETIC0000000000demo"],
+    "noMatch": ["sk-learn is a library"]
+  },
+  {
+    "id": "aws-access-key",
+    "type": "API_KEY",
+    "regex": "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b",
+    "match": ["AKIA|IOSFODNN7EXAMPLE"],
+    "noMatch": ["AKIA123"]
+  },
+  {
+    "id": "google-api-key",
+    "type": "API_KEY",
+    "regex": "\\bAIza[0-9A-Za-z_-]{35}",
+    "match": ["AIza|SyntheticSyntheticSynthetic00000000"],
+    "noMatch": ["AIzaShort"]
+  },
+  {
+    "id": "github-token",
+    "type": "API_KEY",
+    "regex": "\\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})",
+    "match": ["ghp|_synthetic0000synthetic0000synthetic00"],
+    "noMatch": ["ghp_short"]
+  },
+  {
+    "id": "stripe-key",
+    "type": "API_KEY",
+    "regex": "\\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}",
+    "match": ["sk_|live_|SYNTHETIC00000000demo"],
+    "noMatch": ["sk_live_"]
+  },
+  {
+    "id": "slack-token",
+    "type": "API_KEY",
+    "regex": "\\bxox[abprs]-[A-Za-z0-9-]{10,}",
+    "match": ["xoxb|-000000000000-synthetic"],
+    "noMatch": ["xoxo-hugs"]
+  },
+  {
+    "id": "jwt",
+    "type": "SECRET",
+    "regex": "\\beyJ[A-Za-z0-9_-]{8,}\\.eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}",
+    "match": ["eyJhbGciOiJI|UzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.c3ludGhldGljc2ln"],
+    "noMatch": ["eyJ.eyJ.x"]
+  },
+  {
+    "id": "connection-string-password",
+    "type": "SECRET",
+    "regex": "\\b[a-z][a-z0-9+.-]*://[^\\s:/@]+:([^\\s@/]+)@",
+    "group": 1,
+    "match": ["postgres://app:Synth3tic!pw@db.internal:5432/payroll"],
+    "noMatch": ["https://example.com:8080/a"]
+  },
+  {
+    "id": "assigned-secret",
+    "type": "SECRET",
+    "regex": "\\b[\\w.-]*(?:password|passwd|pwd|secret|token|api[_-]?key|şifre|parola)[\\w-]*[\"']?\\s*(?:[:=]|\\bis\\b)\\s*[\"']?([^\\s\"',;]{6,})",
+    "flags": "i",
+    "group": 1,
+    "match": ["DB_PASSWORD=Synth3tic!pw", "password is Synth3tic!pw"],
+    "noMatch": ["password: x"]
+  },
+  {
+    "id": "email",
+    "type": "EMAIL",
+    "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}",
+    "match": ["elif.kaya@akm-hospital.com.tr"],
+    "noMatch": ["user@localhost"]
+  },
+  {
+    "id": "iban",
+    "type": "IBAN",
+    "regex": "\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\\b",
+    "validator": "iban",
+    "match": ["TR33 0006 1005 1978 6457 8413 26", "GB82WEST12345698765432"],
+    "noMatch": ["TR34 0006 1005 1978 6457 8413 26"]
+  },
+  {
+    "id": "card",
+    "type": "CARD",
+    "regex": "(?<![\\d.])\\d(?:[ -]?\\d){12,18}(?![\\d.]\\d|\\d)",
+    "validator": "luhn",
+    "match": ["4111 1111 1111 1111", "5555-5555-5555-4444"],
+    "noMatch": ["4111 1111 1111 1112"]
+  },
+  {
+    "id": "tckn",
+    "type": "TCKN",
+    "regex": "(?<!\\d)[1-9]\\d{10}(?!\\d)",
+    "validator": "tckn",
+    "match": ["10000000146"],
+    "noMatch": ["10000000147", "12345678901"]
+  },
+  {
+    "id": "phone-tr",
+    "type": "PHONE",
+    "regex": "(?<![\\d+])(?:\\+90|0090|0)[ -]?\\(?[2-5]\\d{2}\\)?[ -]?\\d{3}[ -]?\\d{2}[ -]?\\d{2}(?!\\d)",
+    "match": ["+90 532 000 00 00", "0312 000 00 00", "(0532) 000 00 00"],
+    "noMatch": ["0532 000"]
+  },
+  {
+    "id": "phone-intl",
+    "type": "PHONE",
+    "regex": "(?<![\\d+])\\+[1-9]\\d{0,2}[ -]?\\(?\\d{2,4}\\)?(?:[ -]?\\d{2,4}){2,3}(?!\\d)",
+    "match": ["+44 20 7946 0000"],
+    "noMatch": ["+5 points"]
+  },
+  {
+    "id": "ipv4",
+    "type": "IP",
+    "regex": "(?<![\\d.])(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?![\\d.]\\d|\\d)",
+    "match": ["10.0.12.7"],
+    "noMatch": ["1.2.3", "300.1.1.1"]
+  },
+  {
+    "id": "ipv6",
+    "type": "IP",
+    "regex": "(?<![\\w:])(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}(?![\\w:])",
+    "flags": "i",
+    "match": ["2001:0db8:0000:0000:0000:ff00:0042:8329"],
+    "noMatch": ["12:30:45"]
+  },
+  {
+    "id": "path-unix",
+    "type": "PATH",
+    "regex": "(?<![\\w/:.])(?:/(?:Users|home|var|etc|opt|srv|tmp|private)|~)/[^\\s\"'<>|:,;)]+",
+    "match": ["/Users/deniz/payroll/config.yml", "~/Documents/hr"],
+    "noMatch": ["and/or"]
+  },
+  {
+    "id": "path-windows",
+    "type": "PATH",
+    "regex": "\\b[A-Z]:\\\\(?:[^\\\\\\s\"'<>|:]+\\\\?)+",
+    "match": ["C:\\Users\\deniz\\hr.txt"],
+    "noMatch": ["C: drive"]
+  }
+]
