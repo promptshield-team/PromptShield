@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { pickRelevant } from '../src/retrieve';
+import { openDemo, until } from './helpers';
+
+const row = (score: number, text: string) => ({ score, text });
+const pick = (query: string, ...rows: ReturnType<typeof row>[]) =>
+  pickRelevant(query, rows, (r) => r.score).map((r) => r.text);
+
+// The scores are the ones that EmbeddingGemma gave for these messages.
+describe('which passages belong to a question', () => {
+  it('uses no file for a greeting', () => {
+    expect(pick('hey yo', row(0.26, 'export async function pay(payment)'))).toEqual([]);
+    expect(pick('what can you do?', row(0.29, 'What you can do in the first week'))).toEqual([]);
+    expect(pick('teşekkürler', row(0.31, 'Leave request'))).toEqual([]);
+  });
+
+  it('keeps a weak match that shares a word with the question', () =>
+    expect(
+      pick('Who is the supervisor?', row(0.32, 'Supervisor: A. Example'), row(0.3, 'Run the app')),
+    ).toEqual(['Supervisor: A. Example']));
+
+  it('needs no shared word when the meaning is clear', () =>
+    expect(
+      pick('Can I stay home on Fridays?', row(0.58, 'Remote work: two days a week'), row(0.3, 'Sick leave')),
+    ).toEqual(['Remote work: two days a week']));
+
+  it('never uses a passage that is far from the question', () =>
+    expect(pick('capital of France', row(0.09, 'Our capital and reserves'))).toEqual([]));
+
+  it('accepts an empty index', () => expect(pick('hello')).toEqual([]));
+});
+
+it('answers a message that matches no file, without a source', async () => {
+  const engine = await openDemo();
+  try {
+    const { id } = engine.pipeline.start('hey yo', 'local');
+    const view = await until(engine, id, ['Logged']);
+    expect(view.sources).toEqual([]);
+    expect(view.outgoing).toBe('');
+  } finally {
+    await engine.close();
+  }
+});
