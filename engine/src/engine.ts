@@ -41,7 +41,7 @@ export interface TestResult {
 }
 
 export class Engine {
-  private keys: Partial<Record<CloudProvider, string>>;
+  private readonly keys: Partial<Record<CloudProvider, string | undefined>>;
 
   private constructor(
     private readonly options: EngineOptions,
@@ -52,7 +52,7 @@ export class Engine {
     readonly vault: TokenVault,
     readonly receipts: ReceiptLog,
     readonly pipeline: Pipeline,
-    keys: Partial<Record<CloudProvider, string>>,
+    keys: Partial<Record<CloudProvider, string | undefined>>,
   ) {
     this.keys = keys;
   }
@@ -68,7 +68,7 @@ export class Engine {
     const settings = new SettingsStore(db);
     const vault = new TokenVault(db, options.vaultKey);
     const receipts = new ReceiptLog(db);
-    const keys = { ...options.apiKeys };
+    const keys: Partial<Record<CloudProvider, string | undefined>> = { ...options.apiKeys };
     const pipeline = new Pipeline({
       db,
       retrieve: (req) => workspace.retrieve(req),
@@ -85,8 +85,7 @@ export class Engine {
   }
 
   setKey(provider: CloudProvider, key: string | undefined): void {
-    if (key) this.keys[provider] = key;
-    else delete this.keys[provider];
+    this.keys[provider] = key;
   }
 
   async status() {
@@ -101,7 +100,7 @@ export class Engine {
         : { name: 'Not available', isMock: false },
       detector: { name: this.layer2.name, isModel: this.layer2.isModel },
       search: this.workspace.searchName,
-      keys: Object.keys(this.keys),
+      keys: Object.entries(this.keys).flatMap(([provider, key]) => (key ? [provider] : [])),
     };
   }
 

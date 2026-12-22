@@ -37,13 +37,18 @@ export function chunkText(path: string, text: string): Piece[] {
   const boundary = CODE.test(path)
     ? /^(?=(?:export\s+|public\s+|async\s+|default\s+)*(?:function|class|interface|def|func|fn|type|enum)\b)/m
     : /^(?=#{1,4}\s)/m;
-  return text
+  const title = CODE.test(path) ? '' : (/^\s*#\s+(.+)/.exec(text)?.[1]?.trim() ?? '');
+  const pieces = text
     .replace(/\r\n/g, '\n')
     .split(boundary)
     .flatMap((section) => {
       const first = section.trimStart().split('\n')[0]?.trim() ?? '';
-      const heading =
-        CODE.test(path) || /^#{1,4}\s/.test(first) ? first.replace(/^#+\s*/, '').slice(0, 80) : '';
+      const own = CODE.test(path) || /^#{1,4}\s/.test(first) ? first.replace(/^#+\s*/, '') : '';
+      // "Leave policy, §4 Medical leave" says more, to the search and to the reader, than "§4" alone.
+      const heading = (title && own && own !== title ? `${title}, ${own}` : own).slice(0, 80);
       return fit(section).map((piece) => ({ heading, text: piece, sha256: sha(`${heading}\n${piece}`) }));
     });
+  // A short introduction before the first section would win searches without saying anything.
+  const useful = pieces.filter((p) => p.heading !== title || p.text.length > 160);
+  return useful.length ? useful : pieces;
 }

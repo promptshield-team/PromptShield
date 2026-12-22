@@ -109,7 +109,10 @@ export function compose(question: string, chunks: Chunk[]): string {
   if (chunks.length === 0) return `Task: ${question}`;
   const sources = chunks.map((c, i) => {
     const heading = c.heading && c.heading !== basename(c.docPath) ? ` (${c.heading})` : '';
-    return `Source ${i + 1}${heading}:\n${c.text.replace(/^#{1,4}[^\n]*\n+/, '').trim()}`;
+    return `Source ${i + 1}${heading}:\n${c.text
+      .replace(/^#{1,4}[^\n]*\n+/, '')
+      .replace(/\n{2,}/g, '\n')
+      .trim()}`;
   });
   return `Task: ${question}\n\nContext:\n${sources.join('\n\n')}`;
 }
@@ -517,12 +520,10 @@ export class Pipeline {
     const rows = this.deps.db
       .prepare('SELECT role, masked AS content FROM messages WHERE conversation = ? ORDER BY id DESC LIMIT 6')
       .all(conversation) as ChatMessage[];
-    return rows
-      .reverse()
-      .map((m) => ({
-        ...m,
-        content: restoreAll(m.content, (p) => this.deps.vault.lookup(conversation, p)).text,
-      }));
+    return rows.reverse().map((m) => ({
+      ...m,
+      content: restoreAll(m.content, (p) => this.deps.vault.lookup(conversation, p)).text,
+    }));
   }
 
   private disclosed(conversation: string): string[] {

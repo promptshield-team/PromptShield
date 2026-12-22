@@ -22,6 +22,8 @@ export interface FolderInfo {
 const ALWAYS_IGNORED = ['node_modules', '.git', '.DS_Store', 'dist', 'out'];
 const MAX_FILE = 5_000_000;
 const NO_VECTOR_DIMENSIONS = 1;
+/** Cosine similarity below which a passage has nothing to do with the question (EmbeddingGemma). */
+const MIN_SIMILARITY = 0.25;
 
 interface Row {
   [key: string]: unknown;
@@ -237,9 +239,11 @@ export class Workspace {
     // Punctuation has a meaning in the query language, so only words are passed on.
     const words = (query.match(/[\p{L}\p{N}_-]+/gu) ?? []).join(' ');
     const base = this.table!.query().fullTextSearch(words, { columns: ['text'] });
+    let similarity: ((r: Row) => number) | undefined;
     let rows: (Row & { _relevance_score?: number; _score?: number })[];
     if (this.embedder) {
       const [vector] = await this.embedder.embed([query], 'query');
+      similarity = (r) => Array.from(r.vector).reduce((sum, x, i) => sum + x * vector![i]!, 0);
       rows = await base
         .nearestTo(vector!)
         .distanceType('cosine')
@@ -248,6 +252,12 @@ export class Workspace {
         .toArray();
     } else rows = await base.limit(k * 4).toArray();
 
+    // Only passages close to the best match are used. Filling up with weak ones would send
+    // unrelated people's data to the cloud.
+    const strength = similarity ?? ((r: Row & { _score?: number }) => r._score ?? 0);
+    const best = Math.max(...rows.map(strength));
+    const limit = similarity ? Math.max(MIN_SIMILARITY, best * 0.6) : best * 0.45;
+    rows = rows.filter((r) => strength(r) >= limit);
     const chunks: Chunk[] = [];
     for (const r of rows) {
       const tag = tags.get(r.folder);
