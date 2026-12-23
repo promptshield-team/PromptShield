@@ -34,6 +34,15 @@ describe('a request from question to receipt', () => {
     expect(JSON.stringify(receipt)).not.toMatch(/Elif|Kaya|cardiologist/);
   });
 
+  it('examines the question too, not only the files', async () => {
+    engine = await openDemo();
+    const question =
+      'Draft a reply to Elif, the 34-year-old cardiologist, approving her leave, based on our leave policy';
+    const { id } = engine.pipeline.start(question, 'minimized');
+    const view = await until(engine, id, ['AwaitingReview']);
+    expect(view.outgoing).not.toMatch(/34|cardiologist/);
+  });
+
   it('Masked: keeps the clues and lists them', async () => {
     engine = await openDemo();
     const { id } = engine.pipeline.start(QUESTION, 'masked');
@@ -103,6 +112,15 @@ describe('fail closed', () => {
     await until(engine, id, ['Logged']);
     expect(engine.receipts.list()[0]?.bytes).toBe(0);
   });
+  it('the stand-in cloud sends nothing when no language model is running', async () => {
+    engine = await openDemo();
+    engine.settings.update({ provider: 'standin' });
+    const { id } = engine.pipeline.start(QUESTION, 'masked');
+    const view = await until(engine, id, ['FailedClosed']);
+    expect(view.error).toContain('needs Gemma');
+    expect(engine.receipts.list()).toHaveLength(0);
+  });
+
   it('Masked still works without the local model and says the preview is missing', async () => {
     engine = await openDemo({ localModel: broken });
     const { id } = engine.pipeline.start(QUESTION, 'masked');

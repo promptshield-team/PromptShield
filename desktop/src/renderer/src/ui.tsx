@@ -12,6 +12,7 @@ export const PROVIDER_NAMES: Record<string, string> = {
   openai: 'OpenAI',
   google: 'Gemini',
   simulated: 'Simulated cloud',
+  standin: 'Stand-in cloud (Gemma)',
   local: 'This computer',
 };
 
@@ -61,6 +62,25 @@ export function ModePicker({ mode, onChange }: { mode: Mode; onChange: (m: Mode)
         </button>
       ))}
     </div>
+  );
+}
+
+/** Off means plain chat: no file is searched. It starts on, so that this is never a surprise. */
+export function FilesSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      title={on ? 'Your folders are searched for each question.' : 'Plain chat. No file is searched or read.'}
+      onClick={() => onChange(!on)}
+      className="flex shrink-0 items-center gap-2 text-[13px] font-semibold"
+    >
+      <span className={`flex h-5 w-9 rounded-full p-0.5 ${on ? 'justify-end bg-brand' : 'bg-[#7a8396]'}`}>
+        <span className="h-4 w-4 rounded-full bg-white" />
+      </span>
+      Use my files
+    </button>
   );
 }
 

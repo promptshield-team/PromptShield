@@ -24,6 +24,41 @@ const MAX_FILE = 5_000_000;
 const NO_VECTOR_DIMENSIONS = 1;
 /** Cosine similarity below which a passage has nothing to do with the question (EmbeddingGemma). */
 const MIN_SIMILARITY = 0.25;
+/** From here on, the meaning alone is enough. Greetings reach about 0.3 on any file. */
+const CLEAR_SIMILARITY = 0.34;
+/** From here on, the question is surely about the files. "What is an MRI scan?" reaches 0.40. */
+const SURE_SIMILARITY = 0.47;
+
+/** Words that say nothing about which file is meant. */
+const COMMON = new Set(
+  (
+    'about also come could does doing give good have hello help here just know like make many more much ' +
+    'need please show some tell thank thanks that them then there these they this want what when where ' +
+    'which will with would your bana beni için kadar merhaba nasıl nasılsın neden nedir teşekkürler'
+  ).split(' '),
+);
+
+/** True when a passage has a word from the question that can point to a file. */
+function sharesWord(query: string, text: string): boolean {
+  const words = (s: string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const inText = words(text);
+  return words(query).some((w) => w.length >= 4 && !COMMON.has(w) && inText.some((t) => t.startsWith(w)));
+}
+
+/**
+ * Keeps only passages close to the best match. Filling up with weak ones would send unrelated
+ * people's data to the cloud. A greeting is a little similar to every file, so when even the best
+ * passage is weak, a passage also has to share a word with the question.
+ */
+export function pickRelevant<T extends { text: string }>(
+  query: string,
+  rows: T[],
+  similarity: (row: T) => number,
+): T[] {
+  const best = Math.max(...rows.map(similarity));
+  const close = rows.filter((r) => similarity(r) >= Math.max(MIN_SIMILARITY, best * 0.6));
+  return best >= CLEAR_SIMILARITY ? close : close.filter((r) => sharesWord(query, r.text));
+}
 
 interface Row {
   [key: string]: unknown;
@@ -252,12 +287,11 @@ export class Workspace {
         .toArray();
     } else rows = await base.limit(k * 4).toArray();
 
-    // Only passages close to the best match are used. Filling up with weak ones would send
-    // unrelated people's data to the cloud.
-    const strength = similarity ?? ((r: Row & { _score?: number }) => r._score ?? 0);
-    const best = Math.max(...rows.map(strength));
-    const limit = similarity ? Math.max(MIN_SIMILARITY, best * 0.6) : best * 0.45;
-    rows = rows.filter((r) => strength(r) >= limit);
+    if (similarity) rows = pickRelevant(query, rows, similarity);
+    else {
+      const best = Math.max(...rows.map((r) => r._score ?? 0));
+      rows = rows.filter((r) => (r._score ?? 0) >= best * 0.45);
+    }
     const chunks: Chunk[] = [];
     for (const r of rows) {
       const tag = tags.get(r.folder);
@@ -273,7 +307,8 @@ export class Workspace {
         sha256: r.sha256,
       });
     }
-    return { chunks };
+    const weak = similarity !== undefined && Math.max(...rows.map(similarity)) < SURE_SIMILARITY;
+    return { chunks, weak: weak && chunks.length > 0 };
   }
 
   close(): void {

@@ -20,7 +20,8 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "eval": "node scripts/electron-node.mjs node_modules/tsx/dist/cli.mjs eval/src/cli.ts",
-    "start": "npm run build && npm run start -w desktop"
+    "start": "npm run build && npm run start -w desktop",
+    "ai": "sh scripts/local-ai.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

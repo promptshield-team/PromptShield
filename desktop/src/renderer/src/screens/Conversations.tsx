@@ -2,6 +2,7 @@ import type { Mode, RequestView, SourceView } from '@promptshield/engine';
 import { type ReactNode, useEffect, useState } from 'react';
 import { api, useLoad, useRequest } from '../api';
 import {
+  FilesSwitch,
   Answer,
   Button,
   ModePicker,
@@ -95,6 +96,15 @@ export function Conversations({ requestId, setRequestId, openReceipt, openFolder
                   {m.meta.forced && <Notice>{m.meta.forced}</Notice>}
                   <Answer segments={m.segments} />
                   <Sources sources={m.meta.sources ?? []} />
+                  {/* "Make it shorter" after an answer from a file is still about that file. */}
+                  {!messages.slice(0, i + 1).some((x) => x.meta.sources?.length) && (
+                    <p
+                      className="text-xs text-muted"
+                      title="The model answered from what it learned in training. Check important facts."
+                    >
+                      General answer, not from your files
+                    </p>
+                  )}
                   <Footer
                     local={m.meta.mode === 'local'}
                     provider={PROVIDER_NAMES[m.meta.provider ?? 'local'] ?? ''}
@@ -145,7 +155,9 @@ export function Conversations({ requestId, setRequestId, openReceipt, openFolder
         </div>
         <Ask
           busy={Boolean(view && !['Logged', 'FailedClosed', 'Cancelled'].includes(view.state))}
-          onAsk={async (question, mode) => setRequestId((await api.ask(question, mode, current)).id)}
+          onAsk={async (question, mode, useFiles) =>
+            setRequestId((await api.ask(question, mode, useFiles, current)).id)
+          }
         />
       </div>
     </div>
@@ -199,7 +211,11 @@ function Footer(p: {
           <span>
             {p.restored} {p.restored === 1 ? 'value' : 'values'} restored on this computer
           </span>
-          {p.mode === 'minimized' && <span>{p.removed} clues removed</span>}
+          {p.mode === 'minimized' && (
+            <span>
+              {p.removed} {p.removed === 1 ? 'clue' : 'clues'} removed
+            </span>
+          )}
           {p.blocked > 0 && (
             <span className="font-semibold text-[#9b2329]">
               {p.blocked} {p.blocked === 1 ? 'value' : 'values'} kept out of a link
@@ -220,14 +236,21 @@ function Footer(p: {
   );
 }
 
-function Ask({ busy, onAsk }: { busy: boolean; onAsk: (question: string, mode: Mode) => Promise<void> }) {
+function Ask({
+  busy,
+  onAsk,
+}: {
+  busy: boolean;
+  onAsk: (question: string, mode: Mode, useFiles: boolean) => Promise<void>;
+}) {
+  const [useFiles, setUseFiles] = useState(true);
   const [question, setQuestion] = useState('');
   const [mode, setMode] = useState<Mode>('minimized');
   const [error, setError] = useState<string>();
   useEffect(() => void api.settings().then((s) => setMode(s.defaultMode)), []);
   const ask = (chosen: Mode) => {
     if (!question.trim() || busy) return;
-    onAsk(question, chosen).then(
+    onAsk(question, chosen, useFiles).then(
       () => {
         setQuestion('');
         setError(undefined);
@@ -254,11 +277,16 @@ function Ask({ busy, onAsk }: { busy: boolean; onAsk: (question: string, mode: M
             }
           }}
           aria-label="Question"
-          placeholder="Ask about your files"
+          placeholder={
+            useFiles ? 'Ask about your files, or anything else' : 'Ask anything. Your files are not used.'
+          }
           className="w-full outline-none placeholder:text-[#6d768a]"
         />
         <div className="flex items-center justify-between">
-          <ModePicker mode={mode} onChange={setMode} />
+          <div className="flex items-center gap-5">
+            <ModePicker mode={mode} onChange={setMode} />
+            <FilesSwitch on={useFiles} onChange={setUseFiles} />
+          </div>
           <Button type="submit" kind="primary" disabled={busy || !question.trim()}>
             {mode === 'local' ? 'Answer locally' : 'Review'}
           </Button>

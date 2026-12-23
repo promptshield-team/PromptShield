@@ -1,11 +1,12 @@
 import type { Chunk, Mode } from '@promptshield/engine';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
-import { Kbd, ModePicker, MODES, PROVIDER_NAMES, Shield, TagBadge } from '../ui';
+import { FilesSwitch, Kbd, ModePicker, MODES, PROVIDER_NAMES, Shield, TagBadge } from '../ui';
 
 export function CommandBar() {
   const [question, setQuestion] = useState('');
   const [mode, setMode] = useState<Mode>('minimized');
+  const [useFiles, setUseFiles] = useState(true);
   const [provider, setProvider] = useState('');
   const [chunks, setChunks] = useState<Chunk[]>();
   const [error, setError] = useState<string>();
@@ -25,7 +26,7 @@ export function CommandBar() {
   }, []);
 
   useEffect(() => {
-    if (question.trim().length < 3) return;
+    if (!useFiles || question.trim().length < 3) return;
     let live = true;
     const timer = setTimeout(() => {
       api.retrieve(question).then(
@@ -37,12 +38,12 @@ export function CommandBar() {
       live = false;
       clearTimeout(timer);
     };
-  }, [question]);
+  }, [question, useFiles]);
 
   const ask = async (chosen: Mode) => {
     if (!question.trim()) return;
     try {
-      const { id } = await api.ask(question, chosen);
+      const { id } = await api.ask(question, chosen, useFiles);
       window.promptshield.showRequest(id);
       setQuestion('');
       setError(undefined);
@@ -51,7 +52,7 @@ export function CommandBar() {
     }
   };
 
-  const found = question.trim().length < 3 ? undefined : chunks;
+  const found = !useFiles || question.trim().length < 3 ? undefined : chunks;
   return (
     <div className="h-full p-4">
       <div
@@ -73,13 +74,18 @@ export function CommandBar() {
             autoFocus
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about your files"
+            placeholder={
+              useFiles ? 'Ask about your files, or anything else' : 'Ask anything. Your files are not used.'
+            }
             aria-label="Question"
             className="w-full text-lg outline-none placeholder:text-[#7a8396]"
           />
         </div>
         <div className="flex items-center justify-between py-3">
-          <ModePicker mode={mode} onChange={setMode} />
+          <div className="flex items-center gap-5">
+            <ModePicker mode={mode} onChange={setMode} />
+            <FilesSwitch on={useFiles} onChange={setUseFiles} />
+          </div>
           <span className="text-[13px] text-muted">
             {found && `${found.length} ${found.length === 1 ? 'source' : 'sources'} found`}
           </span>

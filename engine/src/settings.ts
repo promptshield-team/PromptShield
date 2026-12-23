@@ -22,7 +22,7 @@ const DEFAULTS: Settings = {
 
 const checks: { [K in keyof Settings]: (v: unknown) => boolean } = {
   defaultMode: (v) => v === 'local' || v === 'masked' || v === 'minimized',
-  provider: (v) => ['anthropic', 'openai', 'google', 'simulated'].includes(v as string),
+  provider: (v) => ['anthropic', 'openai', 'google', 'simulated', 'standin'].includes(v as string),
   models: (v) =>
     typeof v === 'object' &&
     v !== null &&

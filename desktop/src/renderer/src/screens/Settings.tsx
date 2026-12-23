@@ -81,10 +81,11 @@ export function SettingsPage({ status, onChange }: { status: Status | undefined;
             value={data.provider}
             onChange={(e) => void save({ provider: e.target.value as Provider })}
           >
-            {(['simulated', ...CLOUD] as Provider[]).map((p) => (
+            {(['simulated', 'standin', ...CLOUD] as Provider[]).map((p) => (
               <option key={p} value={p}>
                 {PROVIDER_NAMES[p]}
-                {p === 'simulated' ? ' (offline, for the demo)' : ''}
+                {p === 'simulated' ? ': prewritten answers, offline' : ''}
+                {p === 'standin' ? ': real answers on this computer, from the protected text only' : ''}
               </option>
             ))}
           </select>

@@ -35,6 +35,31 @@ describe('privacy preview and minimizer (mock model)', () => {
   });
 });
 
+describe('words from Public files', () => {
+  it('count as needed, but only when every clue is one of them', async () => {
+    const publicText = 'Employees may take medical leave.';
+    const model = (...evidence: string[]) =>
+      Object.assign(new MockLocalModel(), {
+        guess: (text: string) =>
+          Promise.resolve([
+            {
+              attribute: 'Health',
+              guess: 'ill',
+              confidence: 'medium',
+              evidence: evidence.filter((e) => text.includes(e)),
+            },
+          ]),
+        proposeEdits: () =>
+          Promise.resolve({ edits: [{ from: ' after her MRI results', to: null }], keep: [] }),
+      }) as LocalModel;
+    const only = await minimize({ ...req('minimized'), publicText }, model('medical leave'));
+    expect(only).toMatchObject({ draft: DRAFT, inferences: [{ status: 'needed' }] });
+    const both = await minimize({ ...req('minimized'), publicText }, model('medical leave', 'MRI results'));
+    expect(both.draft).not.toContain('MRI');
+    expect(both.inferences[0]).toMatchObject({ status: 'needed', evidence: ['medical leave'] });
+  });
+});
+
 describe('edits proposed by a model', () => {
   const open: Inference[] = [
     { attribute: 'Age', guess: '34', confidence: 'high', evidence: ['34-year-old', '3 weeks', 'PERSON_1'] },

@@ -35,14 +35,23 @@ sh scripts/get-models.sh   # optional, about 1.2 GB: search and detection models
 npm start                  # build and open the app
 ```
 
+For the real local AI, install Ollama once with `brew install ollama`. Then keep this running in a
+second terminal. The first time, it downloads Gemma 4 (about 7.5 GB).
+
+```sh
+npm run ai
+```
+
+In Settings, **Stand-in cloud (Gemma)** lets the local model answer in place of the cloud, from the
+protected text only.
+
 | Command | What it does |
 |---|---|
 | `npm run dev` | App with live reload |
+| `npm run ai` | Local AI: Ollama with Gemma 4, on this computer only |
 | `npm test` | Unit tests |
 | `npm run lint`, `npm run typecheck`, `npm run format` | Code checks and formatting |
 | `npm run build` | Production build |
 | `npm run eval` | Evaluation on the synthetic benchmark |
 
-Without the models, the app uses simple stand-ins and labels them. For the real privacy preview,
-install [Ollama](https://ollama.com), start it with `OLLAMA_NO_CLOUD=1 ollama serve`, and run
-`ollama pull gemma4:e2b` (8 GB of memory) or `ollama pull gemma4:e4b` (16 GB).
+Without the models, the app uses simple stand-ins and labels them.

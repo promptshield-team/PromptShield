@@ -3,7 +3,7 @@
  * Modules talk to each other only through these shapes. Changing one affects
  * other members, so agree on it first and raise the version.
  */
-export const CONTRACT_VERSION = '0.2.0';
+export const CONTRACT_VERSION = '0.3.0';
 
 export type Mode = 'local' | 'masked' | 'minimized';
 export type Tag = 'public' | 'internal' | 'private';
@@ -42,6 +42,8 @@ export interface RetrieveRequest {
 }
 export interface RetrieveResponse {
   chunks: Chunk[];
+  /** Even the best passage is only loosely related, so the question may not be about the files. */
+  weak?: boolean;
 }
 
 // 2. detect
@@ -83,6 +85,8 @@ export interface MinimizeRequest {
   draft: string;
   spans: Span[];
   mode: Mode;
+  /** Passages from Public files. A word that they use, such as "medical leave", is not a private clue. */
+  publicText?: string;
 }
 export interface MinimizeResponse {
   draft: string;
@@ -108,8 +112,12 @@ export interface PseudonymizeResponse {
 
 // 5. send (egress only)
 export type CloudProvider = 'anthropic' | 'openai' | 'google';
-/** `simulated` is an offline stand-in so the full flow runs without an API key. */
-export type Provider = CloudProvider | 'simulated';
+/**
+ * Two offline providers let the full flow run without an API key. `simulated` gives prewritten
+ * answers. `standin` lets the local model answer in place of the cloud: it sees only the text
+ * that would be sent, so it shows what protection does to a real answer.
+ */
+export type Provider = CloudProvider | 'simulated' | 'standin';
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
   content: string;

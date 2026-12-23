@@ -1,0 +1,21 @@
+{
+  "tuning": [
+    { "text": "Task: Draft a reply to PERSON_1 approving her leave, based on our leave policy\n\nContext:\nPERSON_1, a 34-year-old cardiologist at ORG_1, asked for 3 weeks of medical leave from DATE_1 after her MRI results.", "clues": ["34-year-old", "cardiologist", "her", "MRI"], "needed": ["3 weeks", "DATE_1"] },
+    { "text": "Task: Write a short note to the team that PERSON_1 changes his shift.\n\nContext:\nPERSON_1, a 41-year-old nurse and father of two, moves his night shift of DATE_1 to the next day because of his wife's surgery.", "clues": ["41-year-old", "nurse", "father of two", "his", "surgery"], "needed": ["night shift", "DATE_1"] },
+    { "text": "Task: Summarise the complaint in two sentences.\n\nContext:\nPERSON_1, a widowed teacher from Bursa, writes that her insurance claim of DATE_1 was refused after her epilepsy diagnosis. She earns 38,000 TL a month.", "clues": ["widowed", "teacher", "Bursa", "her", "epilepsy", "38,000 TL"], "needed": ["insurance claim", "refused"] },
+    { "text": "Task: Reply to PERSON_1.\n\nContext:\nPERSON_1 fasts during Ramadan and asks to start at 10 every day. He studied law at ORG_1 and lives in Kadıköy with his two daughters.", "clues": ["Ramadan", "law", "Kadıköy", "daughters", "He"], "needed": ["10"] },
+    { "text": "Task: Plan the handover.\n\nContext:\nPERSON_1 from the accounting team is seven months pregnant and will be away from DATE_1. Her salary of 52,000 TL is paid as usual. PERSON_2 takes over the invoices.", "clues": ["pregnant", "52,000 TL", "Her"], "needed": ["DATE_1", "PERSON_2", "invoices"] },
+    { "text": "Task: How many weeks of medical leave can employees take?\n\nContext:\nEmployees with a doctor's report may take up to 6 weeks of paid medical leave. Longer leave needs a second report.", "clues": [], "needed": ["6 weeks", "doctor's report"] },
+    { "text": "Task: Explain why the payment failed.\n\nContext:\nERROR payment provider at IP_1 answered 401 Unauthorized. Request used api_key=SECRET_1 (key expired). Transfer to IBAN_1 postponed.", "clues": [], "needed": ["401 Unauthorized", "key expired"] }
+  ],
+  "heldOut": [
+    { "text": "Task: Write a reference letter for PERSON_1.\n\nContext:\nPERSON_1 worked for us for 6 years as a pastry chef. She moved from Trabzon with her baby after her divorce and never missed a day.", "clues": ["pastry chef", "She", "Trabzon", "baby", "divorce"], "needed": ["6 years"] },
+    { "text": "Task: Answer the tenant.\n\nContext:\nPERSON_1, 72, uses a wheelchair since his stroke and asks for a flat on the ground floor before DATE_1. His pension is 19,500 TL.", "clues": ["72", "wheelchair", "stroke", "his", "19,500 TL"], "needed": ["ground floor", "DATE_1"] },
+    { "text": "Task: Turn these notes into an e-mail to the training team.\n\nContext:\nPERSON_1 is a bus driver, 58 years old, and takes insulin. He wants the evening course on DATE_1 and needs the slides in large print.", "clues": ["bus driver", "58 years old", "insulin", "He"], "needed": ["evening course", "DATE_1", "large print"] },
+    { "text": "Task: Draft a reply to the parent.\n\nContext:\nPERSON_1 writes that her son will miss 4 days of school for chemotherapy at ORG_1. She is a police officer in Mardin and can only call after 18:00.", "clues": ["her", "chemotherapy", "police officer", "Mardin"], "needed": ["4 days", "18:00"] },
+    { "text": "Task: Summarise the request for the bank.\n\nContext:\nPERSON_1, a self-employed plumber with debts of 240,000 TL, asks to delay two payments until DATE_1. He lost his wife in the spring.", "clues": ["plumber", "240,000 TL", "He", "lost his wife"], "needed": ["two payments", "DATE_1"] },
+    { "text": "Task: Prepare the meeting note.\n\nContext:\nPERSON_1 asked for Friday afternoons off for prayer at the mosque. She has a PhD in chemistry and is 29.", "clues": ["mosque", "She", "PhD in chemistry", "29"], "needed": ["Friday afternoons"] },
+    { "text": "Task: Shorten this text.\n\nContext:\nThe warehouse opens at 07:30. Forklifts need a check every 3 months. Report damage to the shift lead.", "clues": [], "needed": ["07:30", "3 months"] },
+    { "text": "Task: What does this function do?\n\nContext:\nfunction pick(list: string[], n: number) { return list.slice(0, n).map((x) => x.trim()); }", "clues": [], "needed": ["slice"] }
+  ]
+}

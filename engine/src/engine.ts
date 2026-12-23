@@ -81,6 +81,9 @@ export class Engine {
     });
     const engine = new Engine(options, db, workspace, layer2, settings, vault, receipts, pipeline, keys);
     for (const f of workspace.folders()) void workspace.index(f.path);
+    void pickLocalModel(options, settings)
+      .then((model) => model.warm?.())
+      .catch(() => undefined); // The first question reports the problem.
     return engine;
   }
 
@@ -137,6 +140,12 @@ export class Engine {
 
   detect(text: string) {
     return detect({ text, customTerms: this.settings.get().customTerms }, this.layer2);
+  }
+
+  /** Runs the preview and the minimizer on a text that is already masked, for the evaluation. */
+  async minimizeText(task: string, draft: string) {
+    const model = await pickLocalModel(this.options, this.settings);
+    return minimize({ conversationId: 'eval', task, draft, spans: [], mode: 'minimized' }, model);
   }
 
   /** The text a mode would send, for the evaluation harness. Nothing is sent or kept. */

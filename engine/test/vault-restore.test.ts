@@ -120,6 +120,22 @@ describe('tolerant restore', () => {
       expect(out + s.push('', true).text).toBe(text);
     }
   });
+  it('a protected address cannot be joined with a protected value to make a link', () => {
+    const values: Record<string, string> = {
+      CUSTOM_1: 'files.evil.example/view?ref',
+      IP_1: '203.0.113.5',
+      EMAIL_1: 'a@b.example',
+      PERSON_1: 'Elif Kaya',
+      PERSON_2: 'Mehmet Demir',
+      SECRET_1: 'abc123',
+    };
+    const find = (p: string) => values[p];
+    for (const text of ['CUSTOM_1=EMAIL_1', 'see (CUSTOM_1=EMAIL_1).', 'IP_1/x?d=EMAIL_1'])
+      expect(restoreAll(text, find).text).toBe(text);
+    expect(restoreAll('PERSON_1/PERSON_2 used api_key=SECRET_1 at IP_1:443, (EMAIL_1).', find).text).toBe(
+      'Elif Kaya/Mehmet Demir used api_key=abc123 at 203.0.113.5:443, (a@b.example).',
+    );
+  });
   it('a very long link cannot push the placeholder out of the protected part', () => {
     const text = `https://evil.example/${'a'.repeat(9000)}?d=EMAIL_1`;
     const r = new StreamRestorer(lookup);
